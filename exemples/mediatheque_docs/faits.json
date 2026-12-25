@@ -1,0 +1,52 @@
+[
+  {
+    "passage": 2,
+    "type": "regle",
+    "texte": "La durée d'un prêt est de 21 jours.",
+    "citation": "La durée d'un prêt est de 21 jours",
+    "concerne": [
+      "prêt"
+    ],
+    "questions": [
+      {
+        "question": "Combien de temps dure un prêt ?",
+        "reponse": "21 jours"
+      },
+      {
+        "question": "Quelle est la durée d'un emprunt ?",
+        "reponse": "21 jours"
+      }
+    ]
+  },
+  {
+    "passage": 2,
+    "type": "regle",
+    "texte": "Un prêt peut être prolongé une seule fois, pour 14 jours.",
+    "citation": "Un prêt peut être prolongé une seule fois, pour 14 jours",
+    "questions": [
+      {
+        "question": "Peut-on prolonger un prêt ?",
+        "reponse": "Oui, une seule fois, pour 14 jours, si l'ouvrage n'est pas réservé."
+      }
+    ]
+  },
+  {
+    "passage": 3,
+    "type": "regle",
+    "texte": "Le délai de clôture d'un dossier de retard est de 30 jours après la restitution.",
+    "citation": "Le délai de clôture d'un dossier de retard est de 30 jours",
+    "questions": [
+      {
+        "question": "Quel est le délai de clôture d'un dossier de retard ?",
+        "reponse": "30 jours après la restitution de l'ouvrage"
+      }
+    ]
+  },
+  {
+    "passage": 3,
+    "type": "regle",
+    "texte": "Ceci est une citation inventée pour vérifier le contrôle.",
+    "citation": "Le prêt est gratuit pour tous",
+    "questions": []
+  }
+]

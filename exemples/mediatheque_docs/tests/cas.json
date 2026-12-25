@@ -1,0 +1,60 @@
+[
+  {
+    "id": 1,
+    "question": "Combien de temps dure un prêt ?",
+    "intention": "faq",
+    "contient": [
+      "21 jours"
+    ]
+  },
+  {
+    "id": 2,
+    "question": "quel est le délai de clôture d'un dossier de retard",
+    "intention": "faq",
+    "contient": [
+      "30 jours"
+    ]
+  },
+  {
+    "id": 3,
+    "question": "peut on prolonger un pret",
+    "intention": "faq",
+    "contient": [
+      "14 jours"
+    ]
+  },
+  {
+    "id": 4,
+    "question": "que se passe-t-il après deux relances sans réponse",
+    "etat": "EXTRAITS",
+    "contient": [
+      "suspendu"
+    ]
+  },
+  {
+    "id": 5,
+    "question": "longueur de ADH_NOM",
+    "intention": "format",
+    "objet": "ADH_NOM",
+    "contient": [
+      "40"
+    ]
+  },
+  {
+    "id": 6,
+    "question": "valeurs du statut de l'adhérent",
+    "intention": "valeurs",
+    "objet": "ADH_STATUT",
+    "contient": [
+      "Suspendu"
+    ]
+  },
+  {
+    "id": 7,
+    "question": "reprise des statuts de l'ancien logiciel",
+    "etat": "EXTRAITS",
+    "contient": [
+      "Ancien statut"
+    ]
+  }
+]

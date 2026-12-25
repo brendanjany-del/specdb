@@ -1,0 +1,7 @@
+{
+  "nom": "rapport-coherence",
+  "titre": "Rapport de cohérence",
+  "description": "Liste les incohérences de la spécification : objets supprimés encore utilisés, domaines sans valeurs, liens dans le vide, modifications non tracées.",
+  "mode": "script",
+  "parametres": []
+}

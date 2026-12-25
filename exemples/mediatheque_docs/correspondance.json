@@ -1,0 +1,28 @@
+{
+  "objets": [
+    {
+      "type": "donnee",
+      "mode": "etat",
+      "sql": "SELECT code, libelle, type AS format, longueur, NULLIF(domaine, '') AS domaine, description, NULLIF(creee_en, '') AS depuis FROM dictionnaire__donnees"
+    },
+    {
+      "type": "table",
+      "mode": "etat",
+      "sql": "SELECT code, libelle, description FROM tables"
+    }
+  ],
+  "presences": [
+    {
+      "conteneur_type": "table",
+      "objet_type": "donnee",
+      "mode": "etat",
+      "sql": "SELECT \"table\" AS conteneur, donnee AS objet, rang AS ordre, obligatoire FROM dictionnaire__composition"
+    }
+  ],
+  "valeurs": [
+    {
+      "mode": "etat",
+      "sql": "SELECT domaine, valeur AS code, libelle FROM dictionnaire__domaines"
+    }
+  ]
+}

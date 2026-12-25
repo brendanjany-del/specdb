@@ -1,0 +1,68 @@
+{
+  "versions": {
+    "tri": "numerique"
+  },
+  "actions": {
+    "ajout": [
+      "A"
+    ],
+    "modification": [
+      "M"
+    ],
+    "inchange": [
+      "_",
+      ""
+    ],
+    "suppression": [
+      "S"
+    ],
+    "deja_supprime": [
+      "HS"
+    ]
+  },
+  "objets": [
+    {
+      "type": "donnee",
+      "mode": "photos",
+      "sql": "SELECT VERS AS version, ACT AS action, COMM AS commentaire_evolution, COD AS code, LIB AS libelle, TYP AS format, LNG AS longueur, DDV AS domaine, DESCR AS description FROM T_DICO"
+    },
+    {
+      "type": "table",
+      "mode": "etat",
+      "sql": "SELECT COD AS code, LIB AS libelle, DESCR AS description FROM T_TABLES"
+    },
+    {
+      "type": "regle",
+      "mode": "photos",
+      "sql": "SELECT VERS AS version, ACT AS action, COMM AS commentaire_evolution, COD AS code, LIB AS libelle, TXT AS description FROM T_RG"
+    }
+  ],
+  "presences": [
+    {
+      "conteneur_type": "table",
+      "objet_type": "donnee",
+      "mode": "photos",
+      "sql": "SELECT VERS AS version, ACT AS action, COMM AS commentaire_evolution, TAB AS conteneur, DON AS objet, RANG AS ordre, OBLIG AS obligatoire FROM T_COMPO"
+    }
+  ],
+  "valeurs": [
+    {
+      "mode": "etat",
+      "sql": "SELECT DDV AS domaine, VAL AS code, LIB AS libelle FROM T_DDV"
+    }
+  ],
+  "relations": [
+    {
+      "nature": "jointure",
+      "de_type": "table",
+      "vers_type": "table",
+      "sql": "SELECT SRC AS de, CIBLE AS vers, CLE AS champs, CARD AS cardinalite FROM T_LIENS"
+    },
+    {
+      "nature": "concerne",
+      "de_type": "regle",
+      "vers_type": "donnee",
+      "sql": "SELECT RG AS de, DON AS vers FROM T_RG_DON"
+    }
+  ]
+}

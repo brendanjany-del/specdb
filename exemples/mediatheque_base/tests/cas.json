@@ -1,0 +1,330 @@
+[
+  {
+    "id": 1,
+    "question": "Quelle est la longueur de ADH_NOM ?",
+    "intention": "format",
+    "objet": "ADH_NOM",
+    "contient": [
+      "40",
+      "CHAR"
+    ]
+  },
+  {
+    "id": 2,
+    "question": "cb de car pour adh nom",
+    "intention": "format",
+    "objet": "ADH_NOM",
+    "contient": [
+      "40"
+    ]
+  },
+  {
+    "id": 3,
+    "question": "c'est quoi le type du titre de l'ouvrage",
+    "intention": "format",
+    "objet": "OUV_TITRE",
+    "contient": [
+      "120",
+      "CHAR"
+    ]
+  },
+  {
+    "id": 4,
+    "question": "je voudrais savoir à partir de quelle version a été créé le champ du taux de pénalité à la date de retour ?",
+    "intention": "creation",
+    "objet": "EMP_TAUX_PENALITE",
+    "contient": [
+      "V3"
+    ]
+  },
+  {
+    "id": 5,
+    "question": "depuis quand existe ADH_ID",
+    "intention": "creation",
+    "objet": "ADH_ID",
+    "contient": [
+      "au moins",
+      "V1"
+    ]
+  },
+  {
+    "id": 6,
+    "question": "version de création de OUV_GENRE",
+    "intention": "creation",
+    "objet": "OUV_GENRE",
+    "contient": [
+      "V2"
+    ]
+  },
+  {
+    "id": 7,
+    "question": "Dans quelles tables est ADH_ID et depuis quand ?",
+    "intention": "presence",
+    "objet": "ADH_ID",
+    "contient": [
+      "ADHERENT",
+      "EMPRUNT",
+      "RESERVATION",
+      "V3"
+    ]
+  },
+  {
+    "id": 8,
+    "question": "ou trouve t on l'identifiant ouvrage",
+    "intention": "presence",
+    "objet": "OUV_ID",
+    "contient": [
+      "OUVRAGE",
+      "EMPRUNT"
+    ]
+  },
+  {
+    "id": 9,
+    "question": "Quelles sont les valeurs de ddv_statut ?",
+    "intention": "valeurs",
+    "objet": "ddv_statut",
+    "contient": [
+      "01",
+      "Actif",
+      "Radié"
+    ]
+  },
+  {
+    "id": 10,
+    "question": "valeurs possibles pour le statut de l'adhérent",
+    "intention": "valeurs",
+    "objet": "ADH_STATUT",
+    "contient": [
+      "02",
+      "Suspendu"
+    ]
+  },
+  {
+    "id": 11,
+    "question": "ça veut dire quoi 02 dans ADH_STATUT",
+    "intention": "valeurs",
+    "objet": "ADH_STATUT",
+    "contient": [
+      "Suspendu"
+    ]
+  },
+  {
+    "id": 12,
+    "question": "valeurs ddv genre",
+    "intention": "valeurs",
+    "objet": "ddv_genre",
+    "contient": [
+      "BD",
+      "Roman"
+    ]
+  },
+  {
+    "id": 13,
+    "question": "Donne-moi toutes les évolutions liées à RELANCE",
+    "intention": "evolutions",
+    "theme": "relance",
+    "contient": [
+      "EMP_TAUX_PENALITE",
+      "EMP_NB_RELANCES",
+      "EMP_DT_RETOUR",
+      "RG_002"
+    ]
+  },
+  {
+    "id": 14,
+    "question": "évolutions liées à CAT",
+    "intention": "evolutions",
+    "theme": "cat",
+    "contient": [
+      "OUV_GENRE"
+    ],
+    "absent": [
+      "OUV_CATEGORIE_REVUE"
+    ]
+  },
+  {
+    "id": 15,
+    "question": "historique de ADH_NOM",
+    "intention": "evolutions",
+    "objet": "ADH_NOM",
+    "contient": [
+      "V3",
+      "30",
+      "40",
+      "demande accueil"
+    ]
+  },
+  {
+    "id": 16,
+    "question": "qu'est-ce qui a changé en V4",
+    "intention": "evolutions",
+    "contient": [
+      "EMP_DT_RETOUR",
+      "RG_002",
+      "passage à facultatif"
+    ]
+  },
+  {
+    "id": 17,
+    "question": "quelles evolutions depuis la V3 sur la table EMPRUNT",
+    "intention": "evolutions",
+    "objet": "EMPRUNT",
+    "contient": [
+      "EMP_NB_RELANCES"
+    ]
+  },
+  {
+    "id": 18,
+    "question": "Quels liens a la table EMPRUNT ?",
+    "intention": "liens",
+    "objet": "EMPRUNT",
+    "contient": [
+      "ADHERENT",
+      "OUVRAGE",
+      "ADH_ID"
+    ]
+  },
+  {
+    "id": 19,
+    "question": "Comment aller de ADHERENT à OUVRAGE ?",
+    "intention": "chemin",
+    "contient": [
+      "EMPRUNT",
+      "ADH_ID",
+      "OUV_ID"
+    ]
+  },
+  {
+    "id": 20,
+    "question": "contenu de la table OUVRAGE",
+    "intention": "contenu",
+    "objet": "OUVRAGE",
+    "contient": [
+      "OUV_ID",
+      "OUV_TITRE",
+      "OUV_GENRE"
+    ]
+  },
+  {
+    "id": 21,
+    "question": "combien de données dans ADHERENT",
+    "intention": "contenu",
+    "objet": "ADHERENT",
+    "contient": [
+      "5",
+      "HS"
+    ]
+  },
+  {
+    "id": 22,
+    "question": "description de EMP_NB_RELANCES",
+    "intention": "description",
+    "objet": "EMP_NB_RELANCES",
+    "contient": [
+      "Compteur des rappels"
+    ]
+  },
+  {
+    "id": 23,
+    "question": "Longueur de ADH_TEL ?",
+    "intention": "format",
+    "objet": "ADH_TEL",
+    "contient": [
+      "10",
+      "HS",
+      "V3"
+    ]
+  },
+  {
+    "id": 24,
+    "question": "ADH_TEL existe encore ?",
+    "objet": "ADH_TEL",
+    "contient": [
+      "HS",
+      "V3"
+    ]
+  },
+  {
+    "id": 25,
+    "question": "quelles données sont supprimées",
+    "intention": "supprimes",
+    "contient": [
+      "ADH_TEL"
+    ]
+  },
+  {
+    "id": 26,
+    "question": "Quelles règles s'appliquent à EMP_TAUX_PENALITE ?",
+    "intention": "regles",
+    "objet": "EMP_TAUX_PENALITE",
+    "contient": [
+      "RG_002",
+      "facultatif"
+    ]
+  },
+  {
+    "id": 27,
+    "question": "c'est quoi la RG_001",
+    "objet": "RG_001",
+    "contient": [
+      "aucun nouvel emprunt"
+    ]
+  },
+  {
+    "id": 28,
+    "question": "qui utilise ddv_statut",
+    "intention": "utilisateurs",
+    "objet": "ddv_statut",
+    "contient": [
+      "ADH_STATUT"
+    ]
+  },
+  {
+    "id": 29,
+    "question": "longueur de ADH_PRENOM",
+    "etat": "INTROUVABLE"
+  },
+  {
+    "id": 30,
+    "question": "longueur du champ identifiant",
+    "etat": "AMBIGU",
+    "contient": [
+      "ADH_ID",
+      "OUV_ID",
+      "EMP_ID"
+    ]
+  },
+  {
+    "id": 31,
+    "question": "quel temps fait-il demain",
+    "etat": "NON_COMPRIS"
+  },
+  {
+    "id": 32,
+    "question": "longeur de EMP_NB_RELANCE",
+    "intention": "format",
+    "objet": "EMP_NB_RELANCES",
+    "contient": [
+      "2"
+    ]
+  },
+  {
+    "id": 33,
+    "question": "OUV_GENRE",
+    "intention": "fiche",
+    "objet": "OUV_GENRE",
+    "contient": [
+      "Genre de l'ouvrage",
+      "ddv_genre",
+      "V2"
+    ]
+  },
+  {
+    "id": 34,
+    "question": "date d'inscription",
+    "objet": "ADH_DT_INSCR",
+    "contient": [
+      "DATE"
+    ]
+  }
+]

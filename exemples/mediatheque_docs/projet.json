@@ -1,0 +1,26 @@
+{
+  "id": "mediatheque_docs",
+  "nom": "Médiathèque (Excel et Word)",
+  "description": "Exemple inventé : un dictionnaire Excel, un CSV et une procédure Word.",
+  "base_source": null,
+  "sources": [
+    {
+      "fichier": "dictionnaire.xlsx",
+      "description": "Dictionnaire des données, un onglet par sujet. L'en-tête de l'onglet Données est en ligne 3.",
+      "niveau": "reference",
+      "ligne_entete": null
+    },
+    {
+      "fichier": "tables.csv",
+      "description": "Liste des tables.",
+      "niveau": "reference",
+      "ligne_entete": null
+    },
+    {
+      "fichier": "procedure_prets.docx",
+      "description": "Procédure métier, avec une table de reprise des statuts.",
+      "niveau": "complement",
+      "ligne_entete": null
+    }
+  ]
+}

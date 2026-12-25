@@ -1,0 +1,61 @@
+{
+  "titre": "Médiathèque - spécifications",
+  "accueil": "Pose une question sur les données, les tables, les domaines de valeurs, les règles ou les évolutions.",
+  "types": {
+    "donnee": {
+      "nom": "donnée",
+      "pluriel": "données",
+      "mots": [
+        "donnee",
+        "champ",
+        "zone",
+        "rubrique",
+        "attribut",
+        "colonne"
+      ]
+    },
+    "table": {
+      "nom": "table",
+      "pluriel": "tables",
+      "mots": [
+        "table",
+        "entite"
+      ],
+      "conteneur": true
+    },
+    "domaine": {
+      "nom": "domaine de valeurs",
+      "pluriel": "domaines",
+      "mots": [
+        "domaine",
+        "ddv",
+        "liste de valeurs",
+        "nomenclature"
+      ]
+    },
+    "regle": {
+      "nom": "règle de gestion",
+      "pluriel": "règles de gestion",
+      "mots": [
+        "regle",
+        "rg",
+        "regle de gestion"
+      ]
+    }
+  },
+  "synonymes": {
+    "tel": "telephone",
+    "dt": "date",
+    "nb": "nombre",
+    "adh": "adherent",
+    "emp": "emprunt",
+    "ouv": "ouvrage"
+  },
+  "exemples": [
+    "Longueur de ADH_NOM ?",
+    "Dans quelles tables est ADH_ID ?",
+    "Valeurs de ddv_statut",
+    "Évolutions liées à RELANCE",
+    "Chemin entre ADHERENT et OUVRAGE"
+  ]
+}

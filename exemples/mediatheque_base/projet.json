@@ -1,0 +1,7 @@
+{
+  "id": "mediatheque_base",
+  "nom": "Médiathèque (base existante)",
+  "description": "Exemple inventé : une base avec une photo par version.",
+  "base_source": "sources/base_existante.sqlite",
+  "sources": []
+}

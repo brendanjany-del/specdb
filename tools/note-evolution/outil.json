@@ -1,0 +1,23 @@
+{
+  "nom": "note-evolution",
+  "titre": "Note d'évolution",
+  "description": "Note des évolutions entre deux versions, en HTML (à coller dans Confluence) et en Markdown. Filtre possible par thème.",
+  "mode": "script",
+  "parametres": [
+    {
+      "nom": "de",
+      "libelle": "De la version",
+      "aide": "vide = dernière version"
+    },
+    {
+      "nom": "a",
+      "libelle": "À la version",
+      "aide": "vide = dernière version"
+    },
+    {
+      "nom": "theme",
+      "libelle": "Thème (mot du commentaire)",
+      "aide": "facultatif"
+    }
+  ]
+}

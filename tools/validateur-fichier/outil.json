@@ -1,0 +1,18 @@
+{
+  "nom": "validateur-fichier",
+  "titre": "Validateur de fichier",
+  "description": "Contrôle un fichier de données CSV ou Excel contre la spécification : longueurs, formats, obligatoires, valeurs de domaine.",
+  "mode": "script",
+  "parametres": [
+    {
+      "nom": "fichier",
+      "libelle": "Chemin du fichier à contrôler",
+      "aide": "chemin complet sur ce poste"
+    },
+    {
+      "nom": "conteneur",
+      "libelle": "Table ou bloc concerné",
+      "aide": "facultatif : active le contrôle des obligatoires"
+    }
+  ]
+}

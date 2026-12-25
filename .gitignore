@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+/reglages.json
+/projets/*
+!/projets/.gitkeep
+/outils/python/
+/exemples/*/base/
+/exemples/*/chatbot/
+/exemples/*/sorties/
+/exemples/*/inspection.*
+/exemples/*/passages.md
+/exemples/*/.kilo/
+.DS_Store
+Thumbs.db

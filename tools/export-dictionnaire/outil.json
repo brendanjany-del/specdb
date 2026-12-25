@@ -1,0 +1,7 @@
+{
+  "nom": "export-dictionnaire",
+  "titre": "Export du dictionnaire",
+  "description": "Exporte toute la base en Excel (un onglet par type d'objet) et en Markdown.",
+  "mode": "script",
+  "parametres": []
+}
