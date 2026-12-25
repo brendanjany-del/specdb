@@ -85,6 +85,13 @@ def rapport_coherence(dossier, **_):
             corps += "<div><b>%d</b>%s</div>" % (n, t)
     corps += "</div><h2>Anomalies : %d erreur(s), %d avertissement(s), %d information(s)</h2>" % (
         par_niveau.get("erreur", 0), par_niveau.get("avertissement", 0), par_niveau.get("info", 0))
+    div = con.execute("SELECT objet_type, objet, attribut, valeur, source, niveau, autre_valeur, autre_source, autre_niveau "
+                      "FROM divergences ORDER BY objet_type, objet, attribut").fetchall()
+    if div:
+        corps += "<h2>Sources en désaccord : %d</h2>" % len(div) + _table(
+            ["Type", "Objet", "Attribut", "Valeur retenue", "Source retenue", "Autre valeur", "Autre source"],
+            [[d[0], d[1], d[2], d[3], "%s (%s)" % (d[4] or "non nommée", d[5]), d[6], "%s (%s)" % (d[7] or "non nommée", d[8])] for d in div])
+        corps += "<h2>Autres constats</h2>"
     if anomalies:
         corps += _table(["Niveau", "Catégorie", "Type", "Objet", "Constat"],
                         [[a[0], a[1], a[2] or "", a[3] or "", a[4]] for a in anomalies], [a[0] for a in anomalies])
@@ -128,6 +135,8 @@ def export_dictionnaire(dossier, **_):
         list(r) for r in con.execute("SELECT domaine, code, libelle, statut FROM valeurs ORDER BY domaine, CAST(ordre AS INTEGER)")]})
     feuilles.append({"nom": "Relations", "lignes": [["Nature", "De", "Vers", "Champs", "Cardinalité"]] + [
         list(r) for r in con.execute("SELECT nature, de, vers, champs, cardinalite FROM relations ORDER BY nature, de")]})
+    feuilles.append({"nom": "Correspondances", "lignes": [["Table", "De", "Vers", "Condition", "Commentaire", "Domaine", "Source"]] + [
+        list(r) for r in con.execute("SELECT nom, de, vers, condition, commentaire, domaine, source FROM correspondances ORDER BY nom, de")]})
     feuilles.append({"nom": "Évolutions", "lignes": [["Version", "Type", "Objet", "Dans", "Action", "Attribut", "Avant", "Après", "Commentaire"]] + [
         list(r) for r in con.execute("SELECT e.version, e.objet_type, e.objet, e.conteneur, e.action, e.attribut, e.avant, e.apres, e.commentaire "
                                      "FROM evolutions e LEFT JOIN versions v ON v.code=e.version ORDER BY v.ordre, e.objet")]})

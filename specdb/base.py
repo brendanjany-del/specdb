@@ -8,7 +8,7 @@ import re
 import sqlite3
 import unicodedata
 
-VERSION_FORMAT = "1"
+VERSION_FORMAT = "2"
 
 SCHEMA = """
 CREATE TABLE meta(cle TEXT PRIMARY KEY, valeur TEXT);
@@ -50,6 +50,12 @@ CREATE TABLE faits(
 CREATE TABLE questions(
   id INTEGER PRIMARY KEY, fait INTEGER, question TEXT, reponse TEXT);
 CREATE TABLE vocabulaire(terme TEXT, equivalent TEXT, type TEXT);
+CREATE TABLE correspondances(
+  nom TEXT, de TEXT, vers TEXT, condition TEXT, commentaire TEXT, domaine TEXT, source TEXT);
+CREATE TABLE divergences(
+  objet_type TEXT, objet TEXT, attribut TEXT,
+  valeur TEXT, source TEXT, niveau TEXT,
+  autre_valeur TEXT, autre_source TEXT, autre_niveau TEXT);
 CREATE TABLE anomalies(
   niveau TEXT, categorie TEXT, objet_type TEXT, objet TEXT, message TEXT);
 CREATE INDEX i_pres_objet ON presences(objet_type, objet);

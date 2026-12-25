@@ -109,7 +109,15 @@ def creer_base(chemin):
       CREATE TABLE T_DDV(DDV TEXT, VAL TEXT, LIB TEXT);
       CREATE TABLE T_LIENS(SRC TEXT, CIBLE TEXT, CLE TEXT, CARD TEXT);
       CREATE TABLE T_RG(VERS TEXT, ACT TEXT, COMM TEXT, COD TEXT, LIB TEXT, TXT TEXT);
-      CREATE TABLE T_RG_DON(RG TEXT, DON TEXT);""")
+      CREATE TABLE T_RG_DON(RG TEXT, DON TEXT);
+      CREATE TABLE T_REPRISE(ANCIEN TEXT, NOUVEAU TEXT, COND TEXT);
+      CREATE TABLE T_FICHE_METIER(COD TEXT, LNG TEXT, NOTE TEXT);""")
+    # reprise des statuts de l'ancien logiciel : Z part vers un code qui n'existe pas (anomalie voulue)
+    con.executemany("INSERT INTO T_REPRISE VALUES(?,?,?)", [("A", "01", None), ("B", "02", "si un retard est en cours"),
+                                                            ("X", "03", None), ("Z", "09", None)])
+    # une seconde source, moins fiable : elle complete une note et contredit une longueur (desaccord voulu)
+    con.executemany("INSERT INTO T_FICHE_METIER VALUES(?,?,?)", [("ADH_NOM", "35", None),
+                                                                 ("EMP_ID", "12", "Affiché sur le ticket de prêt.")])
     for code, lib, typ, lng, ddv, descr, ev in DONNEES:
         for v, a, c, e in photos(dict(libelle=lib, longueur=lng), ev):
             con.execute("INSERT INTO T_DICO VALUES(?,?,?,?,?,?,?,?,?)", (v, a, c, code, e["libelle"], typ, e["longueur"], ddv, descr))
@@ -135,6 +143,8 @@ CORRESPONDANCE_BASE = {
          "sql": "SELECT VERS AS version, ACT AS action, COMM AS commentaire_evolution, COD AS code, LIB AS libelle, "
                 "TYP AS format, LNG AS longueur, DDV AS domaine, DESCR AS description FROM T_DICO"},
         {"type": "table", "mode": "etat", "sql": "SELECT COD AS code, LIB AS libelle, DESCR AS description FROM T_TABLES"},
+        {"type": "donnee", "mode": "etat", "source": "fiche métier", "niveau": "complement",
+         "sql": "SELECT COD AS code, LNG AS longueur, NOTE AS commentaire FROM T_FICHE_METIER"},
         {"type": "regle", "mode": "photos",
          "sql": "SELECT VERS AS version, ACT AS action, COMM AS commentaire_evolution, COD AS code, LIB AS libelle, "
                 "TXT AS description FROM T_RG"},
@@ -149,6 +159,10 @@ CORRESPONDANCE_BASE = {
         {"nature": "jointure", "de_type": "table", "vers_type": "table",
          "sql": "SELECT SRC AS de, CIBLE AS vers, CLE AS champs, CARD AS cardinalite FROM T_LIENS"},
         {"nature": "concerne", "de_type": "regle", "vers_type": "donnee", "sql": "SELECT RG AS de, DON AS vers FROM T_RG_DON"},
+    ],
+    "correspondances": [
+        {"nom": "Reprise des statuts", "domaine": "ddv_statut",
+         "sql": "SELECT ANCIEN AS de, NOUVEAU AS vers, COND AS condition FROM T_REPRISE"}
     ],
 }
 
@@ -194,7 +208,7 @@ CAS = [
     {"id": 22, "question": "description de EMP_NB_RELANCES", "intention": "description", "objet": "EMP_NB_RELANCES", "contient": ["Compteur des rappels"]},
     {"id": 23, "question": "Longueur de ADH_TEL ?", "intention": "format", "objet": "ADH_TEL", "contient": ["10", "HS", "V3"]},
     {"id": 24, "question": "ADH_TEL existe encore ?", "objet": "ADH_TEL", "contient": ["HS", "V3"]},
-    {"id": 25, "question": "quelles données sont supprimées", "intention": "supprimes", "contient": ["ADH_TEL"]},
+    {"id": 25, "question": "quelles données sont supprimées", "intention": "ensemble", "contient": ["ADH_TEL"]},
     {"id": 26, "question": "Quelles règles s'appliquent à EMP_TAUX_PENALITE ?", "intention": "regles", "objet": "EMP_TAUX_PENALITE", "contient": ["RG_002", "facultatif"]},
     {"id": 27, "question": "c'est quoi la RG_001", "objet": "RG_001", "contient": ["aucun nouvel emprunt"]},
     {"id": 28, "question": "qui utilise ddv_statut", "intention": "utilisateurs", "objet": "ddv_statut", "contient": ["ADH_STATUT"]},
@@ -209,7 +223,33 @@ CAS = [
     {"id": 37, "question": "valeurs de ddv_genre", "intention": "valeurs", "objet": "ddv_genre", "contient": ["3 valeurs", "ROM", "DOC"]},
     {"id": 38, "question": "longueur de ADH_NOM en V2", "intention": "format", "objet": "ADH_NOM", "contient": ["30", "État en V2"]},
     {"id": 39, "question": "longueur de EMP_NB_RELANCES en version 1", "intention": "format", "objet": "EMP_NB_RELANCES", "contient": ["n'existait pas encore", "V3"]},
-    {"id": 40, "question": "champs de plus de 30 caractères", "intention": "filtre_longueur", "contient": ["OUV_TITRE", "ADH_NOM"], "absent": ["ADH_TEL"]},
+    {"id": 41, "question": "données de la table EMPRUNT modifiées depuis V3", "intention": "ensemble", "contient": ["EMP_DT_RETOUR", "libelle"], "absent": ["EMP_ID", "ADH_NOM"]},
+    {"id": 42, "question": "combien de données obligatoires dans ADHERENT", "intention": "ensemble", "contient": ["3 données", "ADH_STATUT"], "absent": ["ADH_DT_INSCR"]},
+    {"id": 43, "question": "quelles données ont été ajoutées en V3 ?", "intention": "ensemble", "contient": ["EMP_TAUX_PENALITE", "EMP_NB_RELANCES"], "absent": ["ADH_ID", "OUV_GENRE"]},
+    {"id": 44, "question": "données numériques de moins de 10 caractères", "intention": "ensemble", "contient": ["ADH_ID", "EMP_NB_RELANCES"], "absent": ["OUV_ID", "ADH_NOM"]},
+    {"id": 45, "question": "données de ADHERENT qui ne sont pas dans EMPRUNT", "intention": "ensemble", "contient": ["ADH_NOM", "ADH_STATUT"], "absent": ["ADH_ID |"]},
+    {"id": 46, "question": "données présentes dans ADHERENT et EMPRUNT", "intention": "ensemble", "contient": ["1 donnée", "ADH_ID"]},
+    {"id": 47, "question": "quelles règles ont changé en V4", "intention": "ensemble", "contient": ["RG_002", "passage à facultatif"], "absent": ["RG_001"]},
+    {"id": 48, "question": "données qui utilisent ddv_statut", "intention": "utilisateurs", "contient": ["ADH_STATUT"], "absent": ["OUV_GENRE"]},
+    {"id": 49, "question": "données qui parlent de relance", "intention": "ensemble", "contient": ["EMP_NB_RELANCES"], "absent": ["ADH_NOM"]},
+    {"id": 50, "question": "données sans domaine dans OUVRAGE", "intention": "ensemble", "contient": ["OUV_TITRE", "OUV_ID"], "absent": ["OUV_GENRE"]},
+    {"id": 51, "question": "pourquoi ADH_TEL a été supprimé ?", "intention": "pourquoi", "objet": "ADH_TEL", "contient": ["V3", "conformité données personnelles"]},
+    {"id": 52, "question": "pourquoi la longueur de ADH_NOM a changé", "intention": "pourquoi", "objet": "ADH_NOM", "contient": ["30", "40", "demande accueil"]},
+    {"id": 53, "question": "quel impact si je modifie ADH_ID ?", "intention": "impact", "objet": "ADH_ID", "contient": ["3 emplacements", "2 jointures", "RESERVATION"]},
+    {"id": 54, "question": "impact d'un changement sur ADH_STATUT", "intention": "impact", "objet": "ADH_STATUT", "contient": ["RG_001", "ddv_statut", "Reprise des statuts"]},
+    {"id": 55, "question": "compare V2 et V4", "intention": "comparer", "contient": ["De V2 à V4", "RG_002", "EMP_DT_RETOUR"], "absent": ["OUV_GENRE"]},
+    {"id": 56, "question": "différence entre ADHERENT et EMPRUNT", "intention": "comparer", "contient": ["1 en commun", "ADH_ID"]},
+    {"id": 57, "question": "compare ADH_NOM et OUV_TITRE", "intention": "comparer", "contient": ["Longueur", "40", "120", "différent"]},
+    {"id": 58, "question": "B devient quoi ?", "intention": "transco", "contient": ["B → 02", "Suspendu", "si un retard est en cours"]},
+    {"id": 59, "question": "qu'est-ce qui donne 03 dans la reprise", "intention": "transco", "contient": ["X → 03", "Radié"]},
+    {"id": 60, "question": "Z devient quoi", "intention": "transco", "contient": ["Z → 09", "n'existe pas dans le domaine"]},
+    {"id": 61, "question": "table de correspondance des statuts", "intention": "transco", "contient": ["4 lignes", "absent du domaine"]},
+    {"id": 62, "question": "contenu de ADHERENT en V1", "intention": "contenu", "objet": "ADHERENT", "contient": ["4 éléments en V1"], "absent": ["ADH_TEL"]},
+    {"id": 63, "question": "longueur de ADH_NOM", "intention": "format", "objet": "ADH_NOM", "contient": ["40", "Sources en désaccord", "35", "fiche métier"]},
+    {"id": 64, "question": "bonjour", "intention": "aide", "contient": ["Je connais cette spécification"]},
+    {"id": 65, "question": "merci", "intention": "aide", "contient": ["Avec plaisir"]},
+    {"id": 66, "question": "EMP_DT_RETOUR", "intention": "fiche", "objet": "EMP_DT_RETOUR", "contient": ["À savoir", "V4", "clarification projet RELANCE"]},
+    {"id": 40, "question": "champs de plus de 30 caractères", "intention": "ensemble", "contient": ["OUV_TITRE", "ADH_NOM"], "absent": ["ADH_TEL"]},
 ]
 
 
@@ -257,6 +297,10 @@ CORRESPONDANCE_DOCS = {
     "presences": [{"conteneur_type": "table", "objet_type": "donnee", "mode": "etat",
                    "sql": "SELECT \"table\" AS conteneur, donnee AS objet, rang AS ordre, obligatoire FROM dictionnaire__composition"}],
     "valeurs": [{"mode": "etat", "sql": "SELECT domaine, valeur AS code, libelle FROM dictionnaire__domaines"}],
+    "correspondances": [
+        {"nom": "Reprise des statuts", "domaine": "ddv_statut",
+         "sql": "SELECT ancien_statut AS de, nouveau_code AS vers, condition FROM procedure_prets__tableau_1"}
+    ],
 }
 
 FAITS_DOCS = [
@@ -275,6 +319,8 @@ FAITS_DOCS = [
 
 
 CAS_DOCS = [
+    {"id": 8, "question": "B devient quoi ?", "intention": "transco", "contient": ["B → 02", "Suspendu", "si un retard est en cours"]},
+    {"id": 9, "question": "données obligatoires de ADHERENT", "intention": "ensemble", "contient": ["ADH_ID", "ADH_NOM"], "absent": ["ADH_DT_INSCR"]},
     {
         "id": 1,
         "question": "Combien de temps dure un prêt ?",
@@ -328,9 +374,10 @@ CAS_DOCS = [
     {
         "id": 7,
         "question": "reprise des statuts de l'ancien logiciel",
-        "etat": "EXTRAITS",
+        "intention": "transco",
         "contient": [
-            "Ancien statut"
+            "Reprise des statuts",
+            "4 lignes"
         ]
     }
 ]

@@ -26,6 +26,9 @@ Entre 40 et 60 cas, avec de vrais codes tirés de la base, répartis ainsi :
 | évolutions : d'un objet, d'une version, d'un thème des commentaires | 7 |
 | liens et chemin entre conteneurs (si la base a des relations) | 6 |
 | contenu d'un conteneur, description, règles | 6 |
+| listes à critères combinés (« données obligatoires de X modifiées depuis V3 ») | 6 |
+| pourquoi un changement, impact d'un changement, comparaison de deux versions | 5 |
+| tables de correspondance, si la base en a | 3 |
 | objets HS | 4 |
 | objets inexistants | 3 |
 | hors sujet ou trop vague | 3 |

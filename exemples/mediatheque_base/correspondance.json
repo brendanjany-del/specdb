@@ -32,6 +32,13 @@
       "sql": "SELECT COD AS code, LIB AS libelle, DESCR AS description FROM T_TABLES"
     },
     {
+      "type": "donnee",
+      "mode": "etat",
+      "source": "fiche métier",
+      "niveau": "complement",
+      "sql": "SELECT COD AS code, LNG AS longueur, NOTE AS commentaire FROM T_FICHE_METIER"
+    },
+    {
       "type": "regle",
       "mode": "photos",
       "sql": "SELECT VERS AS version, ACT AS action, COMM AS commentaire_evolution, COD AS code, LIB AS libelle, TXT AS description FROM T_RG"
@@ -63,6 +70,13 @@
       "de_type": "regle",
       "vers_type": "donnee",
       "sql": "SELECT RG AS de, DON AS vers FROM T_RG_DON"
+    }
+  ],
+  "correspondances": [
+    {
+      "nom": "Reprise des statuts",
+      "domaine": "ddv_statut",
+      "sql": "SELECT ANCIEN AS de, NOUVEAU AS vers, COND AS condition FROM T_REPRISE"
     }
   ]
 }

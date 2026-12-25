@@ -34,6 +34,8 @@ projets/<projet>/
 | `documents`, `passages` | textes découpés par section | `passages` : `id`, `document`, `section`, `ordre`, `type`, `texte`, `tableau` |
 | `faits`, `questions` | faits tirés des textes, avec citation | `faits` : `passage`, `type`, `texte`, `citation`, `concerne`, `statut` |
 | `vocabulaire` | synonymes | `terme`, `equivalent`, `type` |
+| `correspondances` | tables de correspondance (transcodifications, reprises) | `nom`, `de`, `vers`, `condition`, `commentaire`, `domaine`, `source` |
+| `divergences` | désaccords entre sources sur un même objet | `objet_type`, `objet`, `attribut`, `valeur`, `source`, `niveau`, `autre_valeur`, `autre_source`, `autre_niveau` |
 | `anomalies` | résultat des contrôles | `niveau`, `categorie`, `objet_type`, `objet`, `message` |
 
 Conventions :
@@ -90,6 +92,28 @@ Il décrit comment remplir la base commune à partir des sources. Chaque section
 
 Attention à ne pas confondre `commentaire` (une note permanente sur l'objet) et `commentaire_evolution` (le motif d'un changement à une version).
 
+### Plusieurs sources pour un même objet
+
+Deux sections peuvent alimenter le même type d'objet à partir de sources différentes. Chaque section peut porter :
+
+- `"source"` : le nom de la source, affiché dans les réponses (« fiche métier », « dictionnaire.xlsx ») ;
+- `"niveau"` : `reference` (fait foi, défaut), `complement` ou `contexte`.
+
+Pour des documents déposés dans l'appli, ces deux informations sont reprises automatiquement du fichier d'origine et du niveau de confiance choisi dans la page Sources.
+
+Quand deux sources donnent le même objet : une information absente d'un côté est complétée par l'autre ; si elles se contredisent, **la source de meilleur niveau l'emporte**, et le désaccord est enregistré dans `divergences`. À niveau égal, la première section garde la main et le désaccord est signalé comme à trancher. Le chatbot mentionne ces désaccords dans ses réponses.
+
+### Tables de correspondance
+
+```json
+"correspondances": [
+  {"nom": "Reprise des statuts", "domaine": "ddv_statut",
+   "sql": "SELECT ANCIEN AS de, NOUVEAU AS vers, COND AS condition FROM T_REPRISE"}
+]
+```
+
+Colonnes : `de` (obligatoire), `vers` (vide = valeur non reprise), `condition`, `commentaire`. Si `domaine` est donné, specdb contrôle que chaque valeur d'arrivée existe dans ce domaine et n'y est pas supprimée.
+
 ### Autres clés
 
 - `versions` : `{"tri": "numerique"}` (défaut : V2 avant V10), `"alpha"`, ou `{"liste": ["V1", "V2"]}` pour imposer l'ordre, ou `{"sql": "SELECT ... AS code"}`.
@@ -133,7 +157,7 @@ Attention à ne pas confondre `commentaire` (une note permanente sur l'objet) et
 ```
 
 - `etat` attendu : `OK` (défaut), `AMBIGU`, `CONFIRMER`, `INTROUVABLE`, `NON_COMPRIS`, `EXTRAITS`.
-- `intention` : `fiche`, `format`, `creation`, `presence`, `contenu`, `inventaire`, `liens`, `chemin`, `valeurs`, `evolutions`, `supprimes`, `description`, `regles`, `utilisateurs`, `faq`, `passages`, `filtre_longueur`, ou l'identifiant d'une intention de `config.json`.
+- `intention` : `fiche`, `format`, `creation`, `presence`, `contenu`, `inventaire`, `ensemble` (liste d'objets selon un ou plusieurs critères), `pourquoi`, `impact`, `comparer`, `transco`, `aide`, `liens`, `chemin`, `valeurs`, `evolutions`, `supprimes`, `description`, `regles`, `utilisateurs`, `faq`, `passages`, ou l'identifiant d'une intention de `config.json`.
 - `contient` / `absent` : textes qui doivent, ou ne doivent pas, figurer dans la réponse.
 
 ## 5. `faits.json` (textes)

@@ -24,5 +24,12 @@
       "mode": "etat",
       "sql": "SELECT domaine, valeur AS code, libelle FROM dictionnaire__domaines"
     }
+  ],
+  "correspondances": [
+    {
+      "nom": "Reprise des statuts",
+      "domaine": "ddv_statut",
+      "sql": "SELECT ancien_statut AS de, nouveau_code AS vers, condition FROM procedure_prets__tableau_1"
+    }
   ]
 }

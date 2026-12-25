@@ -34,6 +34,11 @@ Si le projet a une base existante, tu peux l'interroger **en lecture seule** pou
 - Si la source distingue plusieurs vues du même dictionnaire (par exemple tables et blocs), déclare chaque vue comme un type de conteneur et écris une section `presences` par vue.
 - Les règles de gestion sont des objets de type `regle`, avec leur texte dans `description`. Leur lien vers les données est une section `relations` de nature `concerne`. Si ce lien n'est pas écrit dans la source et que tu le déduis du texte de la règle, mets `"certitude": "deduit"`.
 
+## Plusieurs sources, tables de correspondance
+
+- Si deux sources décrivent les mêmes objets, écris une section par source. Donne à chacune un `source` (son nom) et un `niveau` (`reference`, `complement`, `contexte`), d'après ce que l'utilisateur a indiqué dans `projet.json`. Ne choisis pas toi-même laquelle fait foi : en cas de doute, demande. specdb fusionne et signale les désaccords, tu n'as pas à les arbitrer dans le SQL.
+- Une table qui fait passer d'un code à un autre (transcodification, reprise d'un ancien système, équivalence) va dans `correspondances`, avec `de`, `vers` et, s'il y en a, `condition`. Si les valeurs d'arrivée appartiennent à un domaine connu, indique-le dans `domaine` : specdb contrôlera qu'elles y existent.
+
 ## Pièges connus
 
 - Les versions se trient comme des nombres (V10 après V2) : c'est le réglage par défaut, ne le change que si les codes de version ne contiennent pas de nombre.

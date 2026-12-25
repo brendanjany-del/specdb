@@ -314,7 +314,7 @@ def resume(dst):
     for typ, n in dst.execute("SELECT type, COUNT(*) FROM objets GROUP BY type ORDER BY 2 DESC"):
         c["objets:" + typ] = n
     for t in ("presences", "valeurs", "relations", "evolutions", "versions", "documents", "passages",
-              "faits", "questions", "vocabulaire"):
+              "faits", "questions", "vocabulaire", "correspondances", "divergences"):
         c[t] = dst.execute("SELECT COUNT(*) FROM %s" % t).fetchone()[0]
     c["objets_hs"] = dst.execute("SELECT COUNT(*) FROM objets WHERE statut='HS'").fetchone()[0]
     anomalies = [dict(niveau=r[0], categorie=r[1], objet_type=r[2], objet=r[3], message=r[4])

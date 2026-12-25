@@ -12,9 +12,10 @@ Deux modes par section :
 """
 import json
 import os
+import re
 from collections import defaultdict
 
-from .base import (creer_base, ouvrir_lecture, cle_version, texte_ou_none, lire_json,
+from .base import (creer_base, ouvrir_lecture, cle_version, texte_ou_none, lire_json, normaliser,
                    COLS_OBJET, COLS_PRESENCE, COLS_VALEUR)
 
 ACTIONS_DEFAUT = {
@@ -26,6 +27,8 @@ ACTIONS_DEFAUT = {
 }
 LETTRE = {"ajout": "A", "modification": "M", "suppression": "S"}
 RESERVEES = {"version", "action", "commentaire_evolution"}
+# niveau de confiance d'une source : plus le rang est petit, plus elle fait foi
+RANG = {"reference": 0, "complement": 1, "contexte": 2}
 
 
 class ErreurCorrespondance(Exception):
@@ -52,7 +55,11 @@ def _exiger(lignes, colonnes, section):
 
 
 class Constructeur:
-    def __init__(self, corr, con_src, con_dst):
+    def __init__(self, corr, con_src, con_dst, tables_sources=None):
+        self.tables_sources = tables_sources or {}
+        self._section = (None, "reference")
+        self._origines = {}
+        self._niveau_objet = {}
         self.corr = corr
         self.src = con_src
         self.dst = con_dst
@@ -203,6 +210,7 @@ class Constructeur:
         for i, sec in enumerate(self.corr.get("objets") or []):
             nom_sec = "objets[%d] (%s)" % (i, sec.get("type"))
             typ = sec.get("type")
+            self._definir_section(sec)
             if not typ or not sec.get("sql"):
                 raise ErreurCorrespondance("%s : 'type' et 'sql' sont obligatoires." % nom_sec)
             ls = self._photos.get(("objets", i)) or _lignes(self.src, sec["sql"], nom_sec)
@@ -230,15 +238,87 @@ class Constructeur:
                                        l.get("depuis"), 1, l.get("supprime_en"), 1)
 
     def _ecrire_objet(self, typ, l, statut, depuis, certain, supprime_en, supprime_certain):
+        """Ecrit un objet. S'il existe deja (autre source), fusionne selon le niveau de confiance."""
+        source, niveau = self._section
         connues = set(COLS_OBJET) | RESERVEES | {"code", "statut", "depuis", "supprime_en"}
         extra = {k: v for k, v in l.items() if k not in connues and v is not None}
-        vals = [typ, l["code"]] + [l.get(c) for c in COLS_OBJET[:7]]
-        self.dst.execute(
-            "INSERT OR REPLACE INTO objets(type, code, libelle, description, commentaire, format, longueur, "
-            "obligatoire, domaine, statut, depuis, depuis_certain, supprime_en, supprime_certain, url, source, extra) "
-            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            vals + [statut, depuis, certain, supprime_en, supprime_certain, l.get("url"), l.get("source"),
-                    json.dumps(extra, ensure_ascii=False) if extra else None])
+        attributs = COLS_OBJET[:7]
+        cle = (typ, l["code"])
+        origine = self._origines.get(cle)
+        if origine is None:
+            self.dst.execute(
+                "INSERT OR REPLACE INTO objets(type, code, libelle, description, commentaire, format, longueur, "
+                "obligatoire, domaine, statut, depuis, depuis_certain, supprime_en, supprime_certain, url, source, extra) "
+                "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                [typ, l["code"]] + [l.get(c) for c in attributs] +
+                [statut, depuis, certain, supprime_en, supprime_certain, l.get("url"), l.get("source") or source,
+                 json.dumps(extra, ensure_ascii=False) if extra else None])
+            self._origines[cle] = {c: (source, niveau) for c in attributs if l.get(c) is not None}
+            self._niveau_objet[cle] = niveau
+            return
+        r = self.dst.execute("SELECT %s, depuis, extra FROM objets WHERE type=? AND code=?" % ", ".join(attributs), cle).fetchone()
+        ancien = dict(zip(attributs, r))
+        maj = {}
+        for c in attributs:
+            v, o = l.get(c), ancien[c]
+            if v is None or (o is not None and str(o) == str(v)):
+                continue
+            if o is None:
+                maj[c] = v
+                origine[c] = (source, niveau)
+                continue
+            so, no = origine.get(c, (None, "reference"))
+            if RANG[niveau] < RANG[no]:
+                maj[c] = v
+                origine[c] = (source, niveau)
+                retenu, autre = (v, source, niveau), (o, so, no)
+            else:
+                retenu, autre = (o, so, no), (v, source, niveau)
+            self.dst.execute("INSERT INTO divergences VALUES(?,?,?,?,?,?,?,?,?)", (typ, l["code"], c) + retenu + autre)
+            self.anomalie("avertissement" if RANG[niveau] == RANG[no] else "info", "sources_en_desaccord", typ, l["code"],
+                          "%s : %s retenu (%s, %s), %s dans %s (%s)%s." % (
+                              c, retenu[0], retenu[1] or "source non nommee", retenu[2], autre[0],
+                              autre[1] or "une autre source", autre[2],
+                              " - meme niveau de confiance, a trancher" if RANG[niveau] == RANG[no] else ""))
+        if RANG[niveau] < RANG[self._niveau_objet[cle]]:
+            # une source plus fiable arrive apres : c'est elle qui fixe le statut et les dates
+            maj.update(statut=statut, depuis=depuis, depuis_certain=certain, supprime_en=supprime_en,
+                       supprime_certain=supprime_certain)
+            self._niveau_objet[cle] = niveau
+        elif r[7] is None and depuis:
+            maj.update(depuis=depuis, depuis_certain=certain)
+        if extra:
+            fusion = dict(extra)
+            fusion.update(json.loads(r[8]) if r[8] else {})
+            maj["extra"] = json.dumps(fusion, ensure_ascii=False)
+        if maj:
+            self.dst.execute("UPDATE objets SET %s WHERE type=? AND code=?" % ", ".join("%s=?" % k for k in maj),
+                             list(maj.values()) + list(cle))
+
+    def _definir_section(self, sec):
+        """Nom et niveau de confiance de la source d'une section (declares, ou deduits du fichier d'origine)."""
+        source, niveau = sec.get("source"), sec.get("niveau")
+        if not source or not niveau:
+            for table, (fichier, niv) in self.tables_sources.items():
+                if re.search(r'(?<![A-Za-z0-9_])"?%s"?(?![A-Za-z0-9_])' % re.escape(table), sec.get("sql") or ""):
+                    source, niveau = source or fichier, niveau or niv
+                    break
+        niveau = normaliser(niveau or "reference")
+        self._section = (source, niveau if niveau in RANG else "reference")
+
+    def correspondances(self):
+        for i, sec in enumerate(self.corr.get("correspondances") or []):
+            nom_sec = "correspondances[%d]" % i
+            self._definir_section(sec)
+            ls = _lignes(self.src, sec["sql"], nom_sec)
+            _exiger(ls, ["de", "vers"], nom_sec)
+            for l in ls:
+                if l.get("de") is None:
+                    continue
+                self.dst.execute("INSERT INTO correspondances VALUES(?,?,?,?,?,?,?)",
+                                 (sec.get("nom") or l.get("nom") or "correspondance %d" % (i + 1), l["de"], l.get("vers"),
+                                  l.get("condition"), l.get("commentaire"), sec.get("domaine") or l.get("domaine"),
+                                  self._section[0]))
 
     # --------------------------------------------------------------- presences
     def presences(self):
@@ -369,6 +449,7 @@ class Constructeur:
         self.valeurs()
         self.relations()
         self.evolutions_directes()
+        self.correspondances()
         self.vocabulaire()
         self.completer()
         for k, v in (self.corr.get("meta") or {}).items():
@@ -400,8 +481,17 @@ def construire(dossier):
     if not os.path.exists(src_chemin):
         raise ErreurCorrespondance("Base source introuvable : %s" % src_chemin)
     src = ouvrir_lecture(src_chemin)
+    # d'ou vient chaque table de la base intermediaire, et quel niveau de confiance l'utilisateur lui a donne
+    tables_sources = {}
+    niveaux = {x["fichier"]: x.get("niveau") or "reference"
+               for x in (lire_json(os.path.join(dossier, "projet.json"), {}) or {}).get("sources") or []}
     try:
-        Constructeur(corr, src, dst).executer()
+        for nom, fichier in src.execute("SELECT nom, fichier FROM _tables ORDER BY LENGTH(nom) DESC"):
+            tables_sources[nom] = (fichier, niveaux.get(fichier, "reference"))
+    except Exception:
+        pass
+    try:
+        Constructeur(corr, src, dst, tables_sources).executer()
     finally:
         src.close()
     return dst

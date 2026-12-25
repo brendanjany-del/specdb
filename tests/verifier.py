@@ -42,6 +42,8 @@ def etape_exemples():
             verifier(r["compte"].get(k) == v, "%s : %s = %s (attendu %s)" % (nom, k, r["compte"].get(k), v))
     cat = [a["categorie"] for a in projet.construire(os.path.join(RACINE, "exemples", "mediatheque_base"))["anomalies"]]
     verifier("actif_lie_a_hs" in cat, "la regle active liee a une donnee supprimee est signalee")
+    verifier("sources_en_desaccord" in cat, "le desaccord entre deux sources est signale")
+    verifier("transco_hors_domaine" in cat, "la correspondance vers une valeur inexistante est signalee")
     cat = [a["categorie"] for a in projet.construire(os.path.join(RACINE, "exemples", "mediatheque_docs"))["anomalies"]]
     verifier("fait_rejete" in cat, "le fait a citation inventee est rejete")
 

@@ -1,5 +1,27 @@
 [
   {
+    "id": 8,
+    "question": "B devient quoi ?",
+    "intention": "transco",
+    "contient": [
+      "B → 02",
+      "Suspendu",
+      "si un retard est en cours"
+    ]
+  },
+  {
+    "id": 9,
+    "question": "données obligatoires de ADHERENT",
+    "intention": "ensemble",
+    "contient": [
+      "ADH_ID",
+      "ADH_NOM"
+    ],
+    "absent": [
+      "ADH_DT_INSCR"
+    ]
+  },
+  {
     "id": 1,
     "question": "Combien de temps dure un prêt ?",
     "intention": "faq",
@@ -52,9 +74,10 @@
   {
     "id": 7,
     "question": "reprise des statuts de l'ancien logiciel",
-    "etat": "EXTRAITS",
+    "intention": "transco",
     "contient": [
-      "Ancien statut"
+      "Reprise des statuts",
+      "4 lignes"
     ]
   }
 ]

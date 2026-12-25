@@ -42,8 +42,8 @@ Page **Outils**, une fois la base construite.
 
 | Outil | Ce qu'il fait |
 |---|---|
-| Chatbot documentaire | Répond aux questions : format, création, présence, contenu, inventaire par type, liens, chemin entre tables, valeurs, évolutions, règles, textes |
-| Rapport de cohérence | Objets supprimés encore utilisés, domaines sans valeurs, liens dans le vide, modifications non tracées |
+| Chatbot documentaire | Répond aux questions sur un objet, son histoire, sa place, des listes à critères combinés, des comparaisons, l'impact d'un changement, les correspondances, les textes |
+| Rapport de cohérence | Sources en désaccord, objets supprimés encore utilisés, domaines sans valeurs, liens dans le vide, correspondances vers une valeur inexistante, modifications non tracées |
 | Export du dictionnaire | Toute la base en Excel et en Markdown |
 | Note d'évolution | Ce qui a changé entre deux versions, filtrable par thème, en HTML (à coller dans Confluence) et en Markdown |
 | Validateur de fichier | Contrôle un fichier de données contre la spécification : longueurs, formats, obligatoires, valeurs de domaine |
@@ -106,6 +106,10 @@ Il se compose de `moteur.js` (compréhension et réponses), `chatbot.js` (la bul
 - Il marche en double-clic sur `index.html`, sans serveur.
 - Pour l'ajouter à un site : copier le dossier, puis une ligne dans la page : `<script src="CHEMIN/chatbot/chatbot.js" defer></script>`.
 - Il comprend les codes écrits de plusieurs façons, les libellés, les fautes de frappe sur les codes, et les enchaînements (« et sa longueur ? », « et en V3 ? »).
+- Il combine les critères : « données obligatoires de la table X modifiées depuis V3 », puis « parmi celles-ci, lesquelles sont numériques ? ». Il rappelle les critères qu'il a compris, et quand il ne trouve rien, il dit lequel bloque.
+- Il explique : pourquoi un objet a changé (le motif écrit dans les spécifications), ce qu'un changement toucherait (tables, règles, jointures), ce qui sépare deux versions, deux tables ou deux objets.
+- Il connaît les tables de correspondance : « B devient quoi ? », « qu'est-ce qui donne 03 ? ».
+- Il prévient de lui-même : objet supprimé, sources en désaccord, modification dans la dernière version, anomalie connue. Et il propose la suite logique sous chaque réponse.
 - Il signale toujours un objet supprimé, distingue « créé en V3 » de « présent depuis au moins V1 », et sait redonner l'état d'un objet à une version passée.
 - Quand il hésite, il propose des choix. Quand il ne trouve pas, il le dit.
 - Les questions posées restent dans le navigateur de la personne. Le bouton « Exporter mes questions » lui permet de les transmettre si elle le veut.
