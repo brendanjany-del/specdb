@@ -76,18 +76,54 @@ def _tableau(tbl):
     return lignes
 
 
+def _parcourir(el):
+    """Paragraphes et tableaux dans l'ordre, y compris dans les controles de contenu. Le sommaire est saute."""
+    for e in list(el):
+        if e.tag in (_w("p"), _w("tbl")):
+            yield e
+        elif e.tag == _w("sdt"):
+            galerie = e.find("%s/%s/%s" % (_w("sdtPr"), _w("docPartObj"), _w("docPartGallery")))
+            if galerie is not None and "table of contents" in (galerie.get(_w("val")) or "").lower():
+                continue
+            contenu = e.find(_w("sdtContent"))
+            if contenu is not None:
+                for x in _parcourir(contenu):
+                    yield x
+        elif e.tag in (_w("ins"), _w("customXml"), _w("smartTag")):
+            for x in _parcourir(e):
+                yield x
+
+
+TITRE_NUMEROTE = re.compile(r"^(\d+(?:\.\d+)*)[.)]?\s+[A-Z\u00C0-\u00DC]")
+
+
+def _titres_numerotes(blocs):
+    """Document sans styles de titre : les lignes courtes du type "1.2 Contexte" deviennent des titres."""
+    if any(b["type"] == "titre" for b in blocs):
+        return blocs
+    for b in blocs:
+        t = b.get("texte") or ""
+        m = TITRE_NUMEROTE.match(t) if b["type"] == "texte" else None
+        if m and len(t) <= 90 and "\n" not in t and t[-1] not in ".;:,":
+            b["type"] = "titre"
+            b["niveau"] = min(6, m.group(1).count(".") + 1)
+    return blocs
+
+
 def lire_docx(chemin):
     z = zipfile.ZipFile(chemin)
     niveaux = _styles_titres(z)
     corps = ET.fromstring(z.read("word/document.xml")).find(_w("body"))
     blocs = []
-    for e in list(corps):
+    for e in _parcourir(corps):
         if e.tag == _w("p"):
             texte = _texte_paragraphe(e)
             if not texte:
                 continue
             style = e.find("%s/%s" % (_w("pPr"), _w("pStyle")))
             sid = style.get(_w("val")) if style is not None else None
+            if sid and re.match(r"(?i)^(toc|tm)\d$", sid):
+                continue   # ligne de sommaire
             niveau = niveaux.get(sid)
             if niveau is None:
                 o = e.find("%s/%s" % (_w("pPr"), _w("outlineLvl")))
@@ -141,5 +177,5 @@ def lire_markdown(chemin):
 
 def lire(chemin):
     if chemin.lower().endswith(".docx"):
-        return lire_docx(chemin)
-    return lire_markdown(chemin)
+        return _titres_numerotes(lire_docx(chemin))
+    return _titres_numerotes(lire_markdown(chemin))

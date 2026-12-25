@@ -14,7 +14,7 @@
     'savoir voudrais voudrai veux veut peux peut pouvez stp svp merci bonjour salut hello est-ce si alors donc ' +
     'liste lister affiche afficher montre montrer indique indiquer trouve trouver cherche chercher ' +
     'faut fait faire as ai avez besoin lie liee lies liees concernant concerne possible possibles ' +
-    'actuel actuelle actuellement exactement svp info infos information informations').split(' ');
+    'actuel actuelle actuellement exactement svp info infos information informations existe existent existant disponible disponibles total').split(' ');
 
   // Intentions integrees. "mots" : expressions declencheuses (sans accents). Le poids favorise les expressions longues.
   var INTENTIONS = [
@@ -120,7 +120,7 @@
     var motsTypes = {};
     Object.keys(types).forEach(function (t) {
       (types[t].mots || []).concat([types[t].nom || t]).forEach(function (m) {
-        racines(m).forEach(function (r) { if (MOTS_VIDES.indexOf(r) < 0) motsTypes[r] = t; });
+        racines(m).forEach(function (r) { if (r.length > 1) motsTypes[r] = t; });
       });
     });
     var indexObjets = new MiniSearch({
@@ -173,25 +173,28 @@
     }
 
     function trouverVersion(brut, mots) {
-      // "depuis la V12", "a partir de V3", "en V4", "version 12"
+      // "depuis la V12", "a partir de V3", "en V4", "version 12", "en 2024.1"
       var res = { depuis: null, exacte: null, positions: [] };
       if (!versions.length) return res;
+      var connues = versions.map(function (v) { var c = compacter(v.code); return { code: v.code, c: c, num: c.replace(/^[a-z]+/, '') }; });
       for (var i = 0; i < mots.length; i++) {
-        var cand = [mots[i]];
-        if (mots[i] === 'version' || mots[i] === 'v') cand = [mots[i] + (mots[i + 1] || ''), mots[i + 1] || ''];
-        var trouve = null;
-        versions.forEach(function (v) {
-          var c = compacter(v.code), num = c.replace(/^[a-z]+/, '');
-          cand.forEach(function (x) {
-            if (!x) return;
-            if (x === c || (x.replace(/^(version|v)/, '') === num && /^(version|v)\d/.test(x))) trouve = v.code;
-          });
-        });
+        var prefixe = (mots[i] === 'version' || mots[i] === 'v') ? 1 : 0, trouve = null, taille = 0;
+        for (var n = 3; n >= 1 && !trouve; n--) {
+          var x = mots.slice(i + prefixe, i + prefixe + n).join('');
+          if (!x) continue;
+          for (var k = 0; k < connues.length && !trouve; k++) {
+            var v = connues[k], numerique = /^\d+$/.test(v.c);
+            // une version qui n'est qu'un nombre ne compte que si un mot l'annonce ("en 12", "version 12")
+            if (x === v.c && (!numerique || prefixe || /^(en|depuis|version|v)$/.test(mots[i - 1] || ''))) trouve = v.code;
+            else if (prefixe && v.num && x === v.num) trouve = v.code;
+          }
+          if (trouve) taille = prefixe + n;
+        }
         if (!trouve) continue;
         var avant = mots.slice(Math.max(0, i - 4), i).join(' ');
-        res.positions.push(i);
-        if (mots[i] === 'version' || mots[i] === 'v') res.positions.push(i + 1);
+        for (var j = i; j < i + taille; j++) res.positions.push(j);
         if (/(depuis|partir|apres|a compter)/.test(avant)) res.depuis = trouve; else res.exacte = trouve;
+        i += taille - 1;
       }
       return res;
     }
@@ -301,6 +304,7 @@
       return r.supprime_certain === 0 ? 'HS, supprimé en ' + r.supprime_en + ' ou avant' : 'HS, supprimé en ' + r.supprime_en;
     }
     function titre(o) { return o.code + (o.libelle ? ' (' + o.libelle + ')' : ''); }
+    function nomConteneur(p) { return p.conteneur + (typesConteneurs.length > 1 && p.conteneur_type ? ' (' + nomType(p.conteneur_type) + ')' : ''); }
     function etatEn(o, version) {
       // Reconstitue l'objet tel qu'il etait a une version, en annulant les evolutions posterieures.
       var cible = ordreVersion[version], e = Object.assign({}, o);
@@ -353,11 +357,11 @@
       },
       creation: function (a) {
         var o = a.objet, l = [{ type: 'texte', texte: titre(o) + ' : ' + creeTexte(o) + '.' }];
-        var pres = q('SELECT conteneur, depuis, depuis_certain, statut, supprime_en, supprime_certain FROM presences ' +
+        var pres = q('SELECT conteneur, conteneur_type, depuis, depuis_certain, statut, supprime_en, supprime_certain FROM presences ' +
           'WHERE objet_type = :t AND objet = :c ORDER BY conteneur', { ':t': o.type, ':c': o.code });
         if (pres.length > 1 || (pres.length === 1 && pres[0].depuis !== o.depuis)) {
           l.push({ type: 'tableau', colonnes: ['Dans', 'Présence', 'Statut'], lignes: pres.map(function (p) {
-            return [p.conteneur, depuisTexte(p), hsTexte(p) || 'actif'];
+            return [nomConteneur(p), depuisTexte(p), hsTexte(p) || 'actif'];
           }) });
         }
         return l.concat(alerteHS(o));
@@ -371,7 +375,7 @@
         pres.sort(function (x, y) { return (ordreVersion[x.depuis] || 0) - (ordreVersion[y.depuis] || 0) || (x.conteneur < y.conteneur ? -1 : 1); });
         return [{ type: 'texte', texte: titre(o) + ' est présent dans ' + pres.length + ' ' + (pres.length > 1 ? 'endroits' : 'endroit') + ' :' },
           { type: 'tableau', colonnes: ['Dans', 'Présence', 'Statut'], lignes: pres.map(function (p) {
-            return [p.conteneur, depuisTexte(p), hsTexte(p) || 'actif'];
+            return [nomConteneur(p), depuisTexte(p), hsTexte(p) || 'actif'];
           }) }].concat(alerteHS(o));
       },
       contenu: function (a) {
@@ -494,6 +498,13 @@
             return [g.code, g.libelle || '', g.description || '', (hsTexte(g) || 'active') + (g.certitude && g.certitude !== 'sur' ? ' (lien déduit)' : '')];
           }) }].concat(alerteHS(o));
       },
+      inventaire: function (a) {
+        var ls = q('SELECT code, libelle, statut, supprime_en, supprime_certain FROM objets WHERE type = :t ORDER BY code', { ':t': a.typeSouhaite });
+        if (!ls.length) return [{ type: 'texte', texte: 'Aucun objet de type ' + nomType(a.typeSouhaite) + '.' }];
+        var hs = ls.filter(function (x) { return x.statut === 'HS'; }).length;
+        return [{ type: 'texte', texte: ls.length + ' ' + nomType(a.typeSouhaite, ls.length > 1) + (hs ? ', dont ' + hs + ' HS' : '') + '.' },
+          { type: 'tableau', colonnes: ['Code', 'Libellé', 'Statut'], lignes: ls.map(function (x) { return [x.code, x.libelle || '', hsTexte(x) || 'actif']; }) }];
+      },
       utilisateurs: function (a) {
         var o = a.objet, dom = o.type === 'domaine' ? o.code : o.domaine;
         if (!dom) return executer.presence(a);
@@ -583,7 +594,8 @@
       var typeSouhaite = null, restants = [], indicesRestants = [];
       rac.forEach(function (m, i) {
         if (pris[i]) return;
-        if (motsTypes[m] && !typeSouhaite) typeSouhaite = motsTypes[m];
+        // "données" et "donne" ont la meme racine : le mot tel qu'il est ecrit departage
+        if (motsTypes[m] && !typeSouhaite && MOTS_VIDES.indexOf(mots[i]) < 0) typeSouhaite = motsTypes[m];
         if (toutesPositions[i] || MOTS_VIDES.indexOf(m) >= 0 || MOTS_VIDES.indexOf(mots[i]) >= 0 || motsTypes[m]) return;
         if (/^(version|v)$/.test(m)) return;
         var syn = synonymes[mots[i]] || synonymes[m];
@@ -614,8 +626,11 @@
       if (objetsTrouves.length) {
         var dom0 = objetsTrouves[0].type === 'domaine' ? objetsTrouves[0].code : objetsTrouves[0].domaine;
         if (dom0) {
-          var vals = q('SELECT code FROM valeurs WHERE domaine = :d', { ':d': dom0 }).map(function (v) { return v.code.toUpperCase(); });
+          var exacts = q('SELECT code FROM valeurs WHERE domaine = :d', { ':d': dom0 }).map(function (v) { return v.code; });
+          var vals = exacts.map(function (c) { return c.toUpperCase(); });
           brut.split(/[^A-Za-z0-9_]+/).forEach(function (m) {
+            var bas = m.toLowerCase();
+            if ((MOTS_VIDES.indexOf(bas) >= 0 || motsTypes[racine(bas)]) && (m === bas || exacts.indexOf(m) < 0)) return;
             if (vals.indexOf(m.toUpperCase()) >= 0 && compacter(m) !== compacter(objetsTrouves[0].code) && (m.length > 1 || /\d/.test(m))) {
               valeur = m;
               restants = restants.filter(function (r) { return r !== racine(normaliser(m)); });
@@ -697,7 +712,15 @@
 
       // 5. contexte de conversation
       var suite = /^(et|puis|pareil|idem|aussi)\b/.test(normaliser(brut));
-      if (!objetsTrouves.length && intention && contexte.objet && !restants.length && !theme &&
+      // inventaire d'un type d'objet : "liste des tables", "combien de donnees", "quels domaines existent"
+      var inventaire = !objetsTrouves.length && typeSouhaite && !restants.length && !theme && !suite &&
+        !version.exacte && !version.depuis && (!intention || intention.id === 'contenu' ||
+          // "liste des regles", "combien de domaines" : le mot du type est aussi un mot d'intention
+          (/\b(liste|lister|tous|toutes|combien|existe|existent|quels sont|quelles sont)\b/.test(normaliser(brut)) &&
+           ((intention.id === 'regles' && typeSouhaite === 'regle') || (intention.id === 'valeurs' && typeSouhaite === 'domaine'))));
+      if (inventaire) {
+        intention = null;
+      } else if (!objetsTrouves.length && intention && contexte.objet && !restants.length && !theme &&
           ['evolutions', 'supprimes'].indexOf(intention.id) < 0) {
         var co = ficheObjet(contexte.objet.type, contexte.objet.code);
         if (co) objetsTrouves.push(co);
@@ -720,15 +743,16 @@
           estConteneur(objetsTrouves[0]) && estConteneur(objetsTrouves[1])) id = 'chemin';
       if (id === 'chemin' && objetsTrouves.length < 2) id = objetsTrouves.length ? 'liens' : null;
       if (valeur && (!id || id === 'description')) id = 'valeurs';
+      if (inventaire) id = 'inventaire';
       if (!id && a.objet) id = 'fiche';
       if (!id && !a.objet && (version.exacte || version.depuis)) id = 'evolutions';
-      var sansObjet = { evolutions: 1, supprimes: 1 };
+      var sansObjet = { evolutions: 1, supprimes: 1, inventaire: 1 };
       if (!id || (!a.objet && !sansObjet[id] && !(intention && intention.sql && !/:code\b/.test(intention.sql)))) {
         var blocs = [{ type: 'texte', texte: id ? "Je n'ai pas trouvé de quel objet tu parles." : "Je n'ai pas compris la question." }];
         var pr = candidats.slice(0, 5).map(function (c) { return optionObjet(c.objet); });
         if (pr.length) { blocs.push({ type: 'texte', texte: 'Résultats les plus proches :' }); blocs.push({ type: 'choix', options: pr }); }
         else if (faq.length) return finir(repondreTexte(faq, restants), contexte);
-        else if (config.exemples) { blocs.push({ type: 'texte', texte: 'Exemples de questions :' }); blocs.push({ type: 'choix', options: config.exemples.map(function (e) { return { label: e, question: e }; }) }); }
+        else if (config.exemples && config.exemples.length) { blocs.push({ type: 'texte', texte: 'Exemples de questions :' }); blocs.push({ type: 'choix', options: config.exemples.map(function (e) { return { label: e, question: e }; }) }); }
         return finir({ etat: 'NON_COMPRIS', intention: id, blocs: blocs }, contexte);
       }
       var it = intentions.filter(function (i) { return i.id === id; })[0];

@@ -88,9 +88,10 @@ def _ligne_entete(lignes):
     debut = lignes[:15]
     if not debut:
         return 0
-    maxi = max(sum(1 for c in l if c) for l in debut)
+    # on compte les valeurs distinctes : un titre fusionne sur toute la largeur n'en a qu'une
+    maxi = max(len(set(c for c in l if c)) for l in debut)
     for i, l in enumerate(debut):
-        n = sum(1 for c in l if c)
+        n = len(set(c for c in l if c))
         if n >= 2 and n >= 0.6 * maxi:
             return i
     return 0

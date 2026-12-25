@@ -42,7 +42,7 @@ Page **Outils**, une fois la base construite.
 
 | Outil | Ce qu'il fait |
 |---|---|
-| Chatbot documentaire | Répond aux questions : format, création, présence, contenu, liens, chemin entre tables, valeurs, évolutions, règles, textes |
+| Chatbot documentaire | Répond aux questions : format, création, présence, contenu, inventaire par type, liens, chemin entre tables, valeurs, évolutions, règles, textes |
 | Rapport de cohérence | Objets supprimés encore utilisés, domaines sans valeurs, liens dans le vide, modifications non tracées |
 | Export du dictionnaire | Toute la base en Excel et en Markdown |
 | Note d'évolution | Ce qui a changé entre deux versions, filtrable par thème, en HTML (à coller dans Confluence) et en Markdown |
@@ -124,12 +124,15 @@ Ajouter un type de question : une entrée dans `intentions` de `config.json`, av
 - Chaque action exige un jeton tiré au hasard à chaque lancement.
 - Les bases sources sont ouvertes en lecture seule.
 - Les seuls fichiers modifiables depuis la page sont ceux du projet prévus pour ça.
+- Les pages générées (chatbot, sorties d'outils) sont servies dans une origine isolée : elles ne peuvent pas piloter l'appli.
 - L'option `--auto` de Kilo CLI est désactivée par défaut.
+- En mode Kilo CLI, la consigne complète est écrite dans `consigne_ia.md` du projet, et Kilo reçoit une phrase qui y renvoie.
 
 ## Limites connues
 
 - Le chatbot répond à ce qui est dans la base. Sur du texte libre, il répond directement seulement si des faits ont été extraits, sinon il montre les extraits les plus proches. Il ne résume pas et ne compare pas.
-- Les fichiers Excel sont lus en texte : une date apparaît sous sa forme numérique Excel, et un code saisi comme un nombre a déjà perdu ses zéros dans le fichier.
+- Les fichiers Excel sont lus en texte. Les dates sont rendues au format `AAAA-MM-JJ`. Un code saisi comme un nombre a déjà perdu ses zéros dans le fichier : specdb ne peut pas les retrouver.
+- Dans un Word sans styles de titre, les lignes courtes numérotées (« 1.2 Contexte ») sont prises pour des titres. Le sommaire est ignoré.
 - Les anciens formats `.xls` et `.doc`, les PDF, Confluence et Jira en direct ne sont pas lus. Passer par un export `.xlsx`, `.docx`, CSV ou Markdown.
 - Les bases Access et Oracle ne sont pas lues en direct : les exporter vers SQLite ou CSV.
 - Un seul utilisateur à la fois par projet.

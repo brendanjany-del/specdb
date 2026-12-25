@@ -133,7 +133,7 @@ Attention à ne pas confondre `commentaire` (une note permanente sur l'objet) et
 ```
 
 - `etat` attendu : `OK` (défaut), `AMBIGU`, `CONFIRMER`, `INTROUVABLE`, `NON_COMPRIS`, `EXTRAITS`.
-- `intention` : `fiche`, `format`, `creation`, `presence`, `contenu`, `liens`, `chemin`, `valeurs`, `evolutions`, `supprimes`, `description`, `regles`, `utilisateurs`, `faq`, `passages`, `filtre_longueur`, ou l'identifiant d'une intention de `config.json`.
+- `intention` : `fiche`, `format`, `creation`, `presence`, `contenu`, `inventaire`, `liens`, `chemin`, `valeurs`, `evolutions`, `supprimes`, `description`, `regles`, `utilisateurs`, `faq`, `passages`, `filtre_longueur`, ou l'identifiant d'une intention de `config.json`.
 - `contient` / `absent` : textes qui doivent, ou ne doivent pas, figurer dans la réponse.
 
 ## 5. `faits.json` (textes)

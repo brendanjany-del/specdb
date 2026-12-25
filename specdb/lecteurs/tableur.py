@@ -58,14 +58,57 @@ def _nombre(v):
     return v
 
 
+DATES_INTEGREES = set(range(14, 23)) | set(range(27, 37)) | {45, 46, 47} | set(range(50, 59))
+HEURES_SEULES = {18, 19, 20, 21, 45, 46, 47}
+
+
+def _formats_dates(z, noms):
+    """Pour chaque style de cellule : None, 'date' ou 'heure', d'apres xl/styles.xml."""
+    if "xl/styles.xml" not in noms:
+        return []
+    racine = ET.fromstring(z.read("xl/styles.xml"))
+    perso = {}
+    nf = racine.find("m:numFmts", NS)
+    for f in (nf.findall("m:numFmt", NS) if nf is not None else []):
+        code = re.sub(r'"[^"]*"|\[[^\]]*\]|\\.', "", f.get("formatCode") or "").lower()
+        if re.search(r"[dy]", code) or re.search(r"m", code):
+            perso[int(f.get("numFmtId"))] = "heure" if not re.search(r"[dy]", code) and re.search(r"[hs]", code) else "date"
+    res = []
+    xfs = racine.find("m:cellXfs", NS)
+    for xf in (xfs.findall("m:xf", NS) if xfs is not None else []):
+        n = int(xf.get("numFmtId") or 0)
+        res.append(perso.get(n) or ("heure" if n in HEURES_SEULES else "date" if n in DATES_INTEGREES else None))
+    return res
+
+
+def _date(v, genre, base1904):
+    """Numero de serie Excel -> texte lisible (AAAA-MM-JJ, avec l'heure s'il y en a une)."""
+    try:
+        x = float(v)
+    except (TypeError, ValueError):
+        return v
+    if genre == "heure" and x < 1:
+        s = int(round(x * 86400))
+        return "%02d:%02d:%02d" % (s // 3600, s % 3600 // 60, s % 60)
+    if x < 1 or x > 2958465:
+        return _nombre(v)
+    import datetime
+    d = (datetime.datetime(1904, 1, 1) if base1904 else datetime.datetime(1899, 12, 30)) + datetime.timedelta(days=x)
+    d = d.replace(microsecond=0) + datetime.timedelta(seconds=1 if d.microsecond >= 500000 else 0)
+    return d.strftime("%Y-%m-%d") if (d.hour, d.minute, d.second) == (0, 0, 0) else d.strftime("%Y-%m-%d %H:%M")
+
+
 def lire_xlsx(chemin):
     z = zipfile.ZipFile(chemin)
     noms = z.namelist()
+    styles = _formats_dates(z, noms)
     partages = []
     if "xl/sharedStrings.xml" in noms:
         racine = ET.fromstring(z.read("xl/sharedStrings.xml"))
         partages = [_texte_si(si) for si in racine.findall("m:si", NS)]
     classeur = ET.fromstring(z.read("xl/workbook.xml"))
+    pr = classeur.find("m:workbookPr", NS)
+    base1904 = pr is not None and pr.get("date1904") in ("1", "true")
     rels = ET.fromstring(z.read("xl/_rels/workbook.xml.rels"))
     cible = {r.get("Id"): r.get("Target") for r in rels.findall("p:Relationship", NS)}
     feuilles = []
@@ -96,7 +139,10 @@ def lire_xlsx(chemin):
             elif t in ("str", "e"):
                 val = v.text if v is not None else ""
             else:
-                val = _nombre(v.text if v is not None else None)
+                brut = v.text if v is not None else None
+                si = c.get("s")
+                genre = styles[int(si)] if si and si.isdigit() and int(si) < len(styles) else None
+                val = _date(brut, genre, base1904) if genre and brut else _nombre(brut)
             val = (val or "").strip()
             if val != "":
                 grille[(li, co)] = val

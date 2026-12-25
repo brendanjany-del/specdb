@@ -16,6 +16,11 @@ from . import projet, chatbot_gen, outils, ia, serveur
 
 
 def principal(args):
+    for flux in (sys.stdout, sys.stderr):
+        try:   # une console en vieil encodage ne doit pas faire planter l'affichage d'un caractere rare
+            flux.reconfigure(errors="replace")
+        except Exception:
+            pass
     if not args or args[0] in ("serveur", "--sans-navigateur"):
         return serveur.lancer(ouvrir="--sans-navigateur" not in args)
     if args[0] in ("-h", "--help", "aide"):

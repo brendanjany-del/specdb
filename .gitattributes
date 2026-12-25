@@ -1,0 +1,8 @@
+# les .bat gardent leurs fins de ligne Windows, quel que soit le reglage git du poste
+*.bat -text
+*.sh text eol=lf
+*.exe binary
+*.zip binary
+*.sqlite binary
+*.xlsx binary
+*.docx binary

@@ -204,6 +204,12 @@ CAS = [
     {"id": 32, "question": "longeur de EMP_NB_RELANCE", "intention": "format", "objet": "EMP_NB_RELANCES", "contient": ["2"]},
     {"id": 33, "question": "OUV_GENRE", "intention": "fiche", "objet": "OUV_GENRE", "contient": ["Genre de l'ouvrage", "ddv_genre", "V2"]},
     {"id": 34, "question": "date d'inscription", "objet": "ADH_DT_INSCR", "contient": ["DATE"]},
+    {"id": 35, "question": "liste des tables", "intention": "inventaire", "contient": ["4 tables", "RESERVATION"]},
+    {"id": 36, "question": "combien de données", "intention": "inventaire", "contient": ["13 données", "dont 1 HS"]},
+    {"id": 37, "question": "valeurs de ddv_genre", "intention": "valeurs", "objet": "ddv_genre", "contient": ["3 valeurs", "ROM", "DOC"]},
+    {"id": 38, "question": "longueur de ADH_NOM en V2", "intention": "format", "objet": "ADH_NOM", "contient": ["30", "État en V2"]},
+    {"id": 39, "question": "longueur de EMP_NB_RELANCES en version 1", "intention": "format", "objet": "EMP_NB_RELANCES", "contient": ["n'existait pas encore", "V3"]},
+    {"id": 40, "question": "champs de plus de 30 caractères", "intention": "filtre_longueur", "contient": ["OUV_TITRE", "ADH_NOM"], "absent": ["ADH_TEL"]},
 ]
 
 

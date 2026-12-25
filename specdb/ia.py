@@ -90,7 +90,11 @@ def lancer_kilo(dossier, texte, reglages):
         cmd.append("--auto")
     if reglages.get("kilo_modele"):
         cmd += ["--model", reglages["kilo_modele"]]
-    cmd.append(texte)
+    # La consigne complete va dans un fichier : un message sur plusieurs lignes passe mal
+    # par les lanceurs .cmd de Windows. Kilo ne recoit qu'une phrase qui y renvoie.
+    with open(os.path.join(dossier, "consigne_ia.md"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(texte + "\n")
+    cmd.append("Lis le fichier consigne_ia.md a la racine de ce dossier et execute exactement ses consignes.")
     ident = "t%d" % int(time.time() * 1000)
     tache = {"id": ident, "fini": False, "code": None, "journal": "", "debut": time.time()}
     with _verrou:

@@ -248,8 +248,8 @@ def a_outil_lancer(q):
     cmd = [sys.executable, script, "--projet", d, "--sortie", sortie]
     for k, v in params.items():
         cmd += ["--" + k, str(v)]
-    env = dict(os.environ, PYTHONPATH=RACINE + os.pathsep + os.environ.get("PYTHONPATH", ""))
-    r = subprocess.run(cmd, cwd=d, capture_output=True, text=True, timeout=600, env=env)
+    env = dict(os.environ, PYTHONPATH=RACINE + os.pathsep + os.environ.get("PYTHONPATH", ""), PYTHONIOENCODING="utf-8")
+    r = subprocess.run(cmd, cwd=d, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600, env=env)
     if r.returncode != 0:
         raise Erreur("L'outil a échoué :\n" + (r.stderr or r.stdout)[-1500:])
     fichiers = sorted(os.path.relpath(os.path.join(sortie, f), d).replace("\\", "/") for f in os.listdir(sortie))
@@ -298,7 +298,7 @@ class Gestionnaire(BaseHTTPRequestHandler):
         hote = (self.headers.get("Host") or "").split(":")[0]
         return hote in ("127.0.0.1", "localhost")
 
-    def _envoyer(self, code, corps, type_mime="application/json; charset=utf-8"):
+    def _envoyer(self, code, corps, type_mime="application/json; charset=utf-8", isole=False):
         if isinstance(corps, (dict, list)):
             corps = json.dumps(corps, ensure_ascii=False).encode("utf-8")
         elif isinstance(corps, str):
@@ -308,10 +308,14 @@ class Gestionnaire(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(corps)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
+        if isole:
+            # Les pages generees (chatbot, sorties d'outils) tournent dans une origine a part :
+            # meme si l'une contenait un script inattendu, il ne pourrait pas piloter l'appli.
+            self.send_header("Content-Security-Policy", "sandbox allow-scripts allow-popups allow-downloads allow-forms allow-modals")
         self.end_headers()
         self.wfile.write(corps)
 
-    def _fichier(self, racine, relatif):
+    def _fichier(self, racine, relatif, isole=False):
         chemin = os.path.realpath(os.path.join(racine, relatif))
         if not chemin.startswith(os.path.realpath(racine) + os.sep) or not os.path.isfile(chemin):
             return self._envoyer(404, "Introuvable", "text/plain; charset=utf-8")
@@ -321,7 +325,7 @@ class Gestionnaire(BaseHTTPRequestHandler):
         if mime.startswith("text/") or mime in ("application/json",):
             mime += "; charset=utf-8"
         with open(chemin, "rb") as f:
-            self._envoyer(200, f.read(), mime)
+            self._envoyer(200, f.read(), mime, isole)
 
     def do_GET(self):
         if not self._hote_ok():
@@ -339,7 +343,7 @@ class Gestionnaire(BaseHTTPRequestHandler):
         if chemin.startswith("/p/"):
             morceaux = chemin[3:].split("/", 2)
             if len(morceaux) == 3 and morceaux[1] in ("chatbot", "sorties") and slug(morceaux[0]) == morceaux[0]:
-                return self._fichier(os.path.join(racine_projets(), morceaux[0], morceaux[1]), morceaux[2])
+                return self._fichier(os.path.join(racine_projets(), morceaux[0], morceaux[1]), morceaux[2], isole=True)
         self._envoyer(404, "Introuvable", "text/plain; charset=utf-8")
 
     def do_POST(self):

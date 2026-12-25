@@ -230,7 +230,11 @@
     var a = el('a'); a.href = URL.createObjectURL(blob); a.download = 'mes_questions.json';
     document.body.appendChild(a); a.click(); a.remove();
   };
-  function ouvrir() { panneau.hidden = false; bulle.hidden = true; preparer().catch(function () {}); champ.focus(); }
+  function ouvrir() {
+    panneau.hidden = false; bulle.hidden = true; preparer().catch(function () {});
+    // dans un cadre (aperçu de l'appli), on ne prend pas le curseur a la page qui nous contient
+    if (window.self === window.top) champ.focus();
+  }
   function fermer() { panneau.hidden = true; bulle.hidden = false; }
   bulle.onclick = ouvrir; bFermer.onclick = fermer;
 

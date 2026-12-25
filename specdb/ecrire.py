@@ -6,6 +6,15 @@ import zipfile
 from xml.sax.saxutils import escape
 
 
+class _Zip(zipfile.ZipFile):
+    """Archive a dates fixes : le meme contenu donne toujours le meme fichier, a l'octet pres."""
+
+    def writestr(self, nom, contenu):
+        info = zipfile.ZipInfo(nom, date_time=(2020, 1, 1, 0, 0, 0))
+        info.compress_type = zipfile.ZIP_DEFLATED
+        zipfile.ZipFile.writestr(self, info, contenu)
+
+
 def _lettre(i):
     s = ""
     i += 1
@@ -17,7 +26,7 @@ def _lettre(i):
 
 def ecrire_xlsx(chemin, feuilles):
     """feuilles : [{"nom": "Donnees", "lignes": [[...], ...]}]. Tout est ecrit en texte."""
-    z = zipfile.ZipFile(chemin, "w", zipfile.ZIP_DEFLATED)
+    z = _Zip(chemin, "w", zipfile.ZIP_DEFLATED)
     types = ['<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
              '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
              '<Default Extension="xml" ContentType="application/xml"/>'
@@ -65,7 +74,7 @@ def ecrire_docx(chemin, blocs):
             corps.append("<w:tbl>%s</w:tbl>" % lignes)
     styles = "".join('<w:style w:type="paragraph" w:styleId="Titre%d"><w:name w:val="heading %d"/></w:style>' % (i, i)
                      for i in range(1, 7))
-    z = zipfile.ZipFile(chemin, "w", zipfile.ZIP_DEFLATED)
+    z = _Zip(chemin, "w", zipfile.ZIP_DEFLATED)
     z.writestr("[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
                '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
                '<Default Extension="xml" ContentType="application/xml"/>'

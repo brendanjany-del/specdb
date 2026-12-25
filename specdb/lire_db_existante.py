@@ -217,9 +217,14 @@ class Constructeur:
                         self.dst.execute("INSERT INTO evolutions VALUES(?,?,?,?,?,?,?,?,?)",
                                          (v, typ, r["cle"][0], None, a, att, av, ap, com))
             else:
+                vus = set()
                 for l in ls:
                     if not l.get("code"):
                         continue
+                    if l["code"] in vus:
+                        self.anomalie("avertissement", "code_en_double", typ, l["code"],
+                                      "Le code %s apparait plusieurs fois dans la source : seule la derniere ligne est gardee." % l["code"])
+                    vus.add(l["code"])
                     statut = (l.get("statut") or "ACTIF").upper()
                     self._ecrire_objet(typ, l, "HS" if statut in ("HS", "SUPPRIME", "INACTIF") else "ACTIF",
                                        l.get("depuis"), 1, l.get("supprime_en"), 1)
